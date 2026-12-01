@@ -543,5 +543,275 @@ footer a{color:var(--mute)}
   dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
 })();
 </script>
+<script>
+/* SNDR showcase: in-page copy editor. Active only when the address has ?edit
+   Click any text to change it. "Publish" commits the changes to the GitHub repo that serves this site. */
+(function () {
+  'use strict';
+  if (!/[?&]edit(=|&|$)/.test(location.search)) return;
+
+  var BLOCK = { H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, P: 1, LI: 1, BLOCKQUOTE: 1, FIGCAPTION: 1, SUMMARY: 1, TD: 1, TH: 1, DT: 1, DD: 1, DIV: 1, LABEL: 1 };
+  var STANDALONE = { SPAN: 1, A: 1, STRONG: 1, EM: 1, B: 1, I: 1, SMALL: 1 };
+  var SKIP = { SVG: 1, SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, IFRAME: 1, CANVAS: 1, TEMPLATE: 1, HEAD: 1, DIALOG: 1 };
+  var TOKEN_KEY = 'sndr_editor_token';
+
+  function hasDirectText(el) {
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && n.nodeValue.trim()) return true;
+    }
+    return false;
+  }
+  function skipped(el, root) {
+    for (var p = el; p && p !== root; p = p.parentNode) {
+      if (p.nodeType !== 1) continue;
+      if (SKIP[String(p.tagName).toUpperCase()]) return true;
+      if (p.classList && p.classList.contains('sndr-edit-ui')) return true;
+    }
+    return false;
+  }
+  function isCand(el) {
+    var tag = String(el.tagName).toUpperCase();
+    if (BLOCK[tag]) return hasDirectText(el);
+    if (STANDALONE[tag]) {
+      var par = el.parentNode;
+      if (!par || par.nodeType !== 1) return false;
+      return hasDirectText(el) && !hasDirectText(par);
+    }
+    return false;
+  }
+  /* the same rule runs on the live page and on the source fetched from GitHub, so index i is the same element in both */
+  function candidates(root) {
+    var all = root.querySelectorAll('*'), c = [], i;
+    for (i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (skipped(el, root)) continue;
+      if (isCand(el)) c.push(el);
+    }
+    var leaf = [];
+    for (i = 0; i < c.length; i++) {
+      var has = false;
+      for (var j = 0; j < c.length; j++) { if (i !== j && c[i].contains(c[j])) { has = true; break; } }
+      if (!has) leaf.push(c[i]);
+    }
+    return leaf;
+  }
+
+  var live = candidates(document.body);
+  var originals = live.map(function (el) { return el.innerHTML; });
+
+  /* ---------- styles + toolbar ---------- */
+  var st = document.createElement('style');
+  st.className = 'sndr-edit-ui';
+  st.textContent =
+    '[data-sndr-edit]{outline:1px dashed rgba(255,77,28,.35);outline-offset:3px;cursor:text;transition:outline-color .15s}' +
+    '[data-sndr-edit]:hover{outline-color:rgba(255,77,28,.9)}' +
+    '[data-sndr-edit]:focus{outline:2px solid #ff4d1c;outline-offset:3px}' +
+    '[data-sndr-edit][data-sndr-dirty]{outline:2px solid #2de0a5;outline-offset:3px}' +
+    '#sndr-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;display:flex;gap:10px;align-items:center;' +
+    'background:#14102e;border:1px solid #3a3560;border-radius:14px;padding:10px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);' +
+    'font:500 13px/1.2 "Space Mono",ui-monospace,Menlo,monospace;color:#e9e4ff;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}' +
+    '#sndr-bar button{font:inherit;cursor:pointer;border:1px solid #3a3560;background:#1d1745;color:#e9e4ff;border-radius:9px;padding:8px 12px}' +
+    '#sndr-bar button:hover{border-color:#ff4d1c}' +
+    '#sndr-bar button.primary{background:#ff4d1c;border-color:#ff4d1c;color:#120a05;font-weight:700}' +
+    '#sndr-bar button[disabled]{opacity:.4;cursor:default}' +
+    '#sndr-msg{max-width:340px;color:#bdb5e6}#sndr-msg.err{color:#ff8a8a}#sndr-msg.ok{color:#2de0a5}' +
+    '#sndr-modal{position:fixed;inset:0;z-index:2147483001;background:rgba(5,3,16,.8);display:flex;align-items:center;justify-content:center;padding:20px}' +
+    '#sndr-modal .box{background:#14102e;border:1px solid #3a3560;border-radius:16px;padding:22px;max-width:520px;width:100%;color:#e9e4ff;' +
+    'font:15px/1.5 Inter,system-ui,sans-serif}#sndr-modal h3{margin:0 0 10px;font-size:20px}#sndr-modal ol{padding-left:20px;margin:10px 0}' +
+    '#sndr-modal input{width:100%;box-sizing:border-box;margin:8px 0 14px;padding:10px;border-radius:9px;border:1px solid #3a3560;background:#0b0820;color:#fff;font:13px ui-monospace,Menlo,monospace}' +
+    '#sndr-modal .row{display:flex;gap:10px;justify-content:flex-end}#sndr-modal button{font:600 14px Inter,system-ui,sans-serif;cursor:pointer;border-radius:9px;padding:9px 14px;border:1px solid #3a3560;background:#1d1745;color:#e9e4ff}' +
+    '#sndr-modal button.primary{background:#ff4d1c;border-color:#ff4d1c;color:#120a05}';
+  document.head.appendChild(st);
+
+  var bar = document.createElement('div');
+  bar.id = 'sndr-bar';
+  bar.className = 'sndr-edit-ui';
+  bar.innerHTML = '<span>EDIT MODE</span><span id="sndr-msg">Click any text to change it.</span>' +
+    '<button id="sndr-publish" class="primary" disabled>Publish</button>' +
+    '<button id="sndr-token">Token</button><button id="sndr-exit">Exit</button>';
+  document.body.appendChild(bar);
+  var msg = bar.querySelector('#sndr-msg'), pubBtn = bar.querySelector('#sndr-publish');
+  function say(t, cls) { msg.textContent = t; msg.className = cls || ''; }
+
+  live.forEach(function (el) {
+    el.setAttribute('contenteditable', 'true');
+    el.setAttribute('data-sndr-edit', '');
+    el.setAttribute('spellcheck', 'true');
+  });
+
+  function dirtyList() {
+    var d = [];
+    live.forEach(function (el, i) {
+      var changed = el.innerHTML !== originals[i];
+      if (changed) { el.setAttribute('data-sndr-dirty', ''); d.push(i); } else el.removeAttribute('data-sndr-dirty');
+    });
+    return d;
+  }
+  function refresh() {
+    var n = dirtyList().length;
+    pubBtn.disabled = n === 0;
+    say(n ? n + ' change' + (n > 1 ? 's' : '') + ' not published yet' : 'Click any text to change it.');
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-sndr-edit')) refresh(); });
+  document.addEventListener('paste', function (e) {
+    var t = e.target;
+    if (!(t && t.hasAttribute && t.hasAttribute('data-sndr-edit'))) return;
+    e.preventDefault();
+    var txt = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, txt);
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (!(t && t.hasAttribute && t.hasAttribute('data-sndr-edit'))) return;
+    if (e.key === 'Enter') { e.preventDefault(); document.execCommand('insertLineBreak'); }
+  });
+  /* links and buttons should not navigate while editing */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (a && !a.closest('.sndr-edit-ui')) e.preventDefault();
+  }, true);
+
+  /* ---------- build the new file from the latest source ---------- */
+  function patchByString(src, dirty) {
+    var seen = {}, wanted = {}, k, i;
+    for (i = 0; i < originals.length; i++) {
+      k = seen[originals[i]] = (seen[originals[i]] === undefined ? 0 : seen[originals[i]] + 1);
+      wanted[i] = k;
+    }
+    var edits = [];
+    for (var d = 0; d < dirty.length; d++) {
+      i = dirty[d];
+      var needle = originals[i], pos = -1, from = 0;
+      if (!needle) return null;
+      for (k = 0; k <= wanted[i]; k++) { pos = src.indexOf(needle, from); if (pos < 0) return null; from = pos + needle.length; }
+      edits.push({ pos: pos, len: needle.length, repl: live[i].innerHTML });
+    }
+    edits.sort(function (x, y) { return y.pos - x.pos; });
+    var out = src;
+    for (i = 0; i < edits.length; i++) out = out.slice(0, edits[i].pos) + edits[i].repl + out.slice(edits[i].pos + edits[i].len);
+    /* check: every element reads back as expected, else do not trust the patch */
+    var cs = candidates(new DOMParser().parseFromString(out, 'text/html').body);
+    if (cs.length !== live.length) return null;
+    var isDirty = {};
+    dirty.forEach(function (x) { isDirty[x] = 1; });
+    for (i = 0; i < cs.length; i++) {
+      if (cs[i].innerHTML !== (isDirty[i] ? live[i].innerHTML : originals[i])) return null;
+    }
+    return out;
+  }
+  function buildNewSource(sourceText) {
+    var dirty = dirtyList();
+    var patched = patchByString(sourceText, dirty);
+    if (patched !== null) return { text: patched, applied: dirty.length, skipped: 0, total: dirty.length, mode: 'patch' };
+    var doc = new DOMParser().parseFromString(sourceText, 'text/html');
+    var cs = candidates(doc.body);
+    var applied = 0, skippedN = 0;
+    dirty.forEach(function (i) {
+      var target = cs[i];
+      if (!target || target.innerHTML !== originals[i]) { skippedN++; return; }
+      target.innerHTML = live[i].innerHTML;
+      applied++;
+    });
+    var out = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML + '\n';
+    return { text: out, applied: applied, skipped: skippedN, total: dirty.length, mode: 'dom' };
+  }
+  window.__sndrEdit = { candidates: candidates, buildNewSource: buildNewSource, live: live, originals: originals };
+
+  /* ---------- GitHub ---------- */
+  function repoInfo() {
+    var owner = location.hostname.split('.')[0];
+    var repo = location.pathname.split('/').filter(Boolean)[0] || '';
+    return { owner: owner, repo: repo, path: 'index.html' };
+  }
+  function b64decode(b64) {
+    var bin = atob(b64.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str), bin = '', CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(bin);
+  }
+  function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+
+  function modal(html, onReady) {
+    var m = document.createElement('div');
+    m.id = 'sndr-modal'; m.className = 'sndr-edit-ui';
+    m.innerHTML = '<div class="box">' + html + '</div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+    onReady(m);
+    return m;
+  }
+  function askToken(done) {
+    var info = repoInfo();
+    modal('<h3>Connect GitHub (one time)</h3>' +
+      '<p style="margin:0">Publishing needs a GitHub token that can write to <b>' + info.owner + '/' + info.repo + '</b> only. It stays in this browser.</p>' +
+      '<ol><li>github.com → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>' +
+      '<li>Repository access: <b>Only select repositories</b> → ' + info.repo + '.</li>' +
+      '<li>Permissions → Repository → <b>Contents: Read and write</b>. Generate, copy.</li></ol>' +
+      '<input id="sndr-tok" type="password" placeholder="github_pat_..." autocomplete="off">' +
+      '<div class="row"><button id="sndr-tok-clear">Remove saved token</button><button id="sndr-tok-cancel">Cancel</button><button class="primary" id="sndr-tok-save">Save</button></div>',
+      function (m) {
+        var inp = m.querySelector('#sndr-tok');
+        inp.value = getToken();
+        m.querySelector('#sndr-tok-cancel').onclick = function () { m.remove(); };
+        m.querySelector('#sndr-tok-clear').onclick = function () { setToken(''); m.remove(); say('Token removed.'); };
+        m.querySelector('#sndr-tok-save').onclick = function () {
+          var v = inp.value.trim();
+          if (!v) return;
+          setToken(v); m.remove(); say('Token saved.', 'ok');
+          if (done) done();
+        };
+      });
+  }
+
+  function publish() {
+    var tok = getToken();
+    if (!tok) { askToken(publish); return; }
+    var info = repoInfo();
+    if (!info.repo) { say('Cannot work out the repo from this address.', 'err'); return; }
+    var api = 'https://api.github.com/repos/' + info.owner + '/' + info.repo + '/contents/' + info.path;
+    var H = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+    pubBtn.disabled = true; say('Reading the latest version...');
+    fetch(api + '?ref=main&_=' + Date.now(), { headers: H, cache: 'no-store' }).then(function (r) {
+      if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('GitHub refused the token (' + r.status + '). Check it has Contents: Read and write on this repo, then use the Token button.');
+      if (!r.ok) throw new Error('GitHub error ' + r.status);
+      return r.json();
+    }).then(function (file) {
+      if (!file.content) throw new Error('File too large for this editor.');
+      var src = b64decode(file.content);
+      var res = buildNewSource(src);
+      if (res.applied === 0) throw new Error('None of the edits matched the file on GitHub (it may have changed). Reload and try again.');
+      if (Math.abs(res.text.length - src.length) > src.length * 0.05) throw new Error('Safety check failed: the new file differs too much in size. Nothing was published.');
+      say('Publishing ' + res.applied + ' change' + (res.applied > 1 ? 's' : '') + '...');
+      return fetch(api, {
+        method: 'PUT', headers: H,
+        body: JSON.stringify({ message: 'Edit copy via site editor (' + res.applied + ' change' + (res.applied > 1 ? 's' : '') + ')', content: b64encode(res.text), sha: file.sha, branch: 'main' })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('GitHub would not save it (' + r.status + ').');
+        return res;
+      });
+    }).then(function (res) {
+      originals = live.map(function (el) { return el.innerHTML; });
+      dirtyList(); pubBtn.disabled = true;
+      say('Published ' + res.applied + (res.skipped ? ' (' + res.skipped + ' skipped)' : '') + '. Live in about a minute.', 'ok');
+    }).catch(function (err) {
+      say(err.message || String(err), 'err');
+      pubBtn.disabled = dirtyList().length === 0;
+    });
+  }
+
+  pubBtn.onclick = publish;
+  bar.querySelector('#sndr-token').onclick = function () { askToken(); };
+  bar.querySelector('#sndr-exit').onclick = function () {
+    if (dirtyList().length && !confirm('You have unpublished changes. Leave anyway?')) return;
+    location.href = location.pathname + location.hash;
+  };
+  window.addEventListener('beforeunload', function (e) { if (dirtyList().length) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
 </body>
 </html>
