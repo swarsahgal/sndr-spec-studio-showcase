@@ -181,6 +181,7 @@ footer a{color:var(--mute)}
       <li><a href="#process">Process</a></li>
       <li><a href="#mechanics">Mechanics</a></li>
       <li><a href="#demo">Play the demo</a></li>
+      <li><a href="#funnel">Funnel</a></li>
       <li><a href="#next">Next semester</a></li>
     </ul>
   </div>
@@ -442,10 +443,148 @@ footer a{color:var(--mute)}
 
 <hr class="rule">
 
+<!-- FUNNEL -->
+<section id="funnel">
+<style>
+#funnel{background:radial-gradient(900px 420px at 15% 0%,rgba(138,77,255,.16),transparent),var(--bg)}
+.fn{margin:44px 0 0;display:grid;gap:0}
+.fn-row{display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:stretch}
+.fn-band{position:relative;min-height:150px;margin-bottom:4px;
+  clip-path:polygon(calc(50% - var(--t)/2) 0,calc(50% + var(--t)/2) 0,calc(50% + var(--b)/2) 100%,calc(50% - var(--b)/2) 100%);
+  background:linear-gradient(180deg,var(--c1),var(--c2));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#0b0716;text-align:center}
+.fn-band svg{width:46px;height:46px;display:block}
+.fn-band .mono{font-size:11px;font-weight:700;color:rgba(11,7,22,.75)}
+.fn-band b{font-family:"Big Shoulders Display",sans-serif;font-weight:900;text-transform:uppercase;font-size:24px;line-height:1;letter-spacing:.02em}
+.fn-txt{min-width:0;padding:22px 0 26px;border-top:1px solid var(--line)}
+.fn-row:first-child .fn-txt{border-top:0}
+.fn-txt h3{font-size:30px;margin-bottom:8px}
+.fn-txt p{margin:0 0 10px;max-width:640px}
+.fn-txt .fn-m{color:#8e88a4;font-size:11px;margin:0}
+.fn-txt .fn-m span{color:var(--ink)}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.slots span{font-family:"Space Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);background:var(--bg2);padding:6px 9px;color:var(--ink)}
+.slots span.c{border-color:var(--pink);color:var(--pink)}
+.fn-loop{display:flex;gap:16px;align-items:center;margin:26px 0 0;padding:18px 22px;border:1px dashed var(--orange);color:var(--ink)}
+.fn-loop svg{flex:0 0 40px;width:40px;height:40px}
+.fn-loop p{margin:0;color:var(--ink)}
+.grow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.grow .card{padding:22px}
+.grow .card h3{font-size:22px}
+.grow .card p{font-size:14.5px;margin:0}
+.grow .num{color:var(--teal);margin-bottom:8px}
+@media (max-width:900px){
+  .fn-row{grid-template-columns:1fr;gap:0}
+  .fn-txt{min-width:0;border-top:0;padding:14px 0 30px}
+  .fn-band{min-height:0;height:54px;clip-path:none;flex-direction:row;gap:10px;width:var(--t);margin:0 auto;border-radius:3px}
+  .fn-band svg{width:28px;height:28px}
+  .fn-band b{font-size:20px}
+  .grow{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){.grow{grid-template-columns:1fr}}
+</style>
+  <div class="wrap">
+    <p class="mono kicker">06 — The funnel</p>
+    <h2 class="disp">From a bracelet<br>to a <span style="color:var(--orange)">release</span></h2>
+    <p class="lead">The game sits in the middle of a funnel that starts with a PLUR trade on the festival floor and ends with a product people already feel they own. Each step hands the player to the next, and each step tells SNDR something.</p>
+
+    <div class="fn" role="list">
+
+      <div class="fn-row" role="listitem">
+        <div class="fn-band" style="--t:100%;--b:92%;--c1:#ff3fb8;--c2:#c94cf0" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="#0b0716" stroke-width="2.4"><path d="M8 18c4-6 28-6 32 0"/><circle cx="10" cy="20" r="3.2"/><circle cx="17" cy="15.5" r="3.2"/><circle cx="24" cy="14" r="3.2"/><circle cx="31" cy="15.5" r="3.2"/><circle cx="38" cy="20" r="3.2"/><path d="M24 17v6"/><circle cx="24" cy="32" r="9"/><path d="M20 29h3v3h-3zM25 33h3v3h-3zM25 29h3M20 35h3"/></svg>
+          <span class="mono">01</span><b>Reach</b>
+        </div>
+        <div class="fn-txt">
+          <h3>A kandi bracelet at the show</h3>
+          <p>At raves, people trade beaded friendship bracelets as a sign of PLUR when someone is kind. I hand out my own: beads plus a coin charm with the SNDR logo on one side and a QR code on the other. It goes to people already practicing PLUR, so the first touch is a kind act, not an ad.</p>
+          <p class="mono fn-m">Measure: <span>bracelets handed out, per show</span></p>
+        </div>
+      </div>
+
+      <div class="fn-row" role="listitem">
+        <div class="fn-band" style="--t:92%;--b:84%;--c1:#c94cf0;--c2:#8a4dff" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="#0b0716" stroke-width="2.4"><rect x="13" y="5" width="22" height="38" rx="3"/><path d="M18 12h5v5h-5zM25 12h5v5h-5zM18 19h5v5h-5zM27 21h3v3h-3z"/><path d="M19 31c2-3 8-3 10 0M21 35c1-1.5 5-1.5 6 0"/></svg>
+          <span class="mono">02</span><b>Immerse</b>
+        </div>
+        <div class="fn-txt">
+          <h3>Scan at home, keep the night going</h3>
+          <p>The QR code opens the game preloaded with 10 to 15 songs from the artist they just saw. Get a bracelet at an Illennium show, and you play to Illennium. The game picks up where the night left off.</p>
+          <p class="mono fn-m">Measure: <span>scans per show, scan-to-play rate</span></p>
+        </div>
+      </div>
+
+      <div class="fn-row" role="listitem">
+        <div class="fn-band" style="--t:84%;--b:76%;--c1:#8a4dff;--c2:#2f9bff" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="#0b0716" stroke-width="2.4"><path d="M6 32c0-5 4-8 9-8h6l5 4h12c4 0 5 3 5 5v2H6z"/><path d="M6 35h37"/><path d="M14 24l3-6M20 24l2-5"/><circle cx="37" cy="11" r="5"/><path d="M37 8v6M34 11h6"/></svg>
+          <span class="mono">03</span><b>Play</b>
+        </div>
+        <div class="fn-txt">
+          <h3>Unlock gear, build a loadout</h3>
+          <p>Playing unlocks medals, shoes and the accessories a raver actually wears. Each item changes how you play. A loadout is one pair of shoes, sunglasses, accessories, and three charms, one from each of three categories of about a dozen. Players have to make trade-offs.</p>
+          <div class="slots" aria-label="Loadout slots"><span>Shoes</span><span>Sunglasses</span><span>Accessories</span><span class="c">Charm · cat. A</span><span class="c">Charm · cat. B</span><span class="c">Charm · cat. C</span></div>
+          <p class="mono fn-m">Measure: <span>sessions, replays, unlocks</span></p>
+        </div>
+      </div>
+
+      <div class="fn-row" role="listitem">
+        <div class="fn-band" style="--t:76%;--b:68%;--c1:#2f9bff;--c2:#1fd1b9" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="#0b0716" stroke-width="2.4"><path d="M8 40V26h10v14M19 40V16h10v24M30 40V30h10v10"/><path d="M24 6l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z"/></svg>
+          <span class="mono">04</span><b>Capture</b>
+        </div>
+        <div class="fn-txt">
+          <h3>Leaderboard sign-up</h3>
+          <p>At the end of a run, players can post their score to see how they rank against others from the same show. Joining means entering a name, email and phone number. That gives SNDR first-party contacts tied to a specific show and artist.</p>
+          <p class="mono fn-m">Measure: <span>sign-ups per show, contact opt-in rate</span></p>
+        </div>
+      </div>
+
+      <div class="fn-row" role="listitem">
+        <div class="fn-band" style="--t:68%;--b:60%;--c1:#1fd1b9;--c2:#ffb400" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="#0b0716" stroke-width="2.4"><path d="M8 8v32h32"/><path d="M14 34V24M21 34V14M28 34V20M35 34V28"/><circle cx="21" cy="10" r="2.5" fill="#0b0716"/></svg>
+          <span class="mono">05</span><b>Decide</b>
+        </div>
+        <div class="fn-txt">
+          <h3>Loadouts decide the release order</h3>
+          <p>Across players, the data shows which shoes, charms and accessories get equipped most. The most popular items get made and released first. What people choose in play decides what SNDR releases.</p>
+          <p class="mono fn-m">Measure: <span>equip rate per item, by show and artist</span></p>
+        </div>
+      </div>
+
+      <div class="fn-row" role="listitem">
+        <div class="fn-band" style="--t:60%;--b:52%;--c1:#ffb400;--c2:#ff4d1c" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="#0b0716" stroke-width="2.4"><path d="M8 18h32l-3 22H11z"/><path d="M17 18v-4a7 7 0 0 1 14 0v4"/><path d="M18 29l4 4 8-8"/></svg>
+          <span class="mono">06</span><b>Convert</b>
+        </div>
+        <div class="fn-txt">
+          <h3>The drop feels like a reveal, not a pitch</h3>
+          <p>When an item goes on sale, the player already has a relationship with it: they've worn it, chosen it over something else, and won with it. The offer lands as "I played with this, and now I can own it."</p>
+          <p class="mono fn-m">Measure: <span>sell-through to leaderboard contacts</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-loop">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#ff4d1c" stroke-width="2.4" aria-hidden="true"><path d="M38 20a15 15 0 1 0 1 10"/><path d="M39 10v10H29"/></svg>
+      <p><strong>And it loops.</strong> The shoe gets worn to the next show, where the bracelets go out again.</p>
+    </div>
+
+    <h3 style="margin-top:56px">Where it can grow</h3>
+    <p>This funnel is the start. Once players are in the game, music becomes the next partnership surface.</p>
+    <div class="grow">
+      <div class="card"><div class="mono num">01 · Discovery</div><h3>DJs license tracks</h3><p>Up-and-coming DJs put their music in the game, and players find new artists by playing to them.</p></div>
+      <div class="card"><div class="mono num">02 · Access</div><h3>Gamer-only events</h3><p>Players earn exclusive access to live events that would otherwise be ticketed.</p></div>
+      <div class="card"><div class="mono num">03 · Collabs</div><h3>DJ × SNDR drops</h3><p>Footwear and accessory collections with the artists players already know from the game.</p></div>
+      <div class="card"><div class="mono num">04 · Events</div><h3>Show partnerships</h3><p>Partnerships with raves and independent shows, from large headliners to smaller DJs.</p></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
 <!-- NEXT -->
 <section id="next">
   <div class="wrap">
-    <p class="mono kicker">06 — Capstone direction</p>
+    <p class="mono kicker">07 — Capstone direction</p>
     <h2 class="disp">From a game<br>to a gaming strategy</h2>
     <p class="lead">Next semester, the capstone is a <strong>gaming-strategy framework</strong> for retail brands, with the SNDR game as the proof that it works in practice.</p>
 
